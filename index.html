@@ -1528,6 +1528,7 @@
         <p data-i18n="cta.p">We are gathering a small crew for a journey into the inner and outer wild. Curious, courageous, ready to walk this together. New explorers and seasoned ones are both welcome. The week welcomes presence and openness. You engage with the land at your own pace, and the practice meets you where you are. Tell us what is calling you, or what you would like to know. After we have spoken, we will share the full application with you.</p>
       </div>
       <form class="form" id="apply-form" action="https://formspree.io/f/mredonjz" method="POST">
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label>
           <div class="lbl"><span data-i18n="form.name">Your name</span> <span class="req">*</span></div>
           <input type="text" name="name" required aria-label="Your name" />
@@ -1646,7 +1647,14 @@
           body: new FormData(applyForm),
           headers: { 'Accept': 'application/json' }
         });
-        if (!response.ok) throw new Error('Submission failed');
+        if (!response.ok) {
+          // Formspree refused the background send (for example its CAPTCHA is on).
+          // Send the form the normal way, so the message still arrives.
+          button.disabled = false;
+          button.innerHTML = originalLabel;
+          HTMLFormElement.prototype.submit.call(applyForm);
+          return;
+        }
         applyForm.hidden = true;
         applySuccess.hidden = false;
         applySuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });

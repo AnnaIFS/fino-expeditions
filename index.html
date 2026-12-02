@@ -1527,7 +1527,7 @@
         <h2 data-i18n="cta.h2">Join the <em>expedition crew.</em></h2>
         <p data-i18n="cta.p">We are gathering a small crew for a journey into the inner and outer wild. Curious, courageous, ready to walk this together. New explorers and seasoned ones are both welcome. The week welcomes presence and openness. You engage with the land at your own pace, and the practice meets you where you are. Tell us what is calling you, or what you would like to know. After we have spoken, we will share the full application with you.</p>
       </div>
-      <form class="form" id="apply-form" action="https://formspree.io/f/mredonjz" method="POST">
+      <form class="form" id="apply-form" action="https://formspree.io/f/mredonjz" method="POST" target="_blank" rel="noopener">
         <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label>
           <div class="lbl"><span data-i18n="form.name">Your name</span> <span class="req">*</span></div>
@@ -1632,7 +1632,9 @@
   // AJAX submit for the application form: stay on page, show success in place.
   const applyForm = document.getElementById('apply-form');
   const applySuccess = document.getElementById('apply-success');
-  if (applyForm) {
+  // The form is marked target="_blank": it is sent the normal way and Formspree's page
+  // (with its CAPTCHA) opens in a new tab. The background send below is kept for a form without it.
+  if (applyForm && applyForm.target !== '_blank') {
     applyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const button = applyForm.querySelector('button[type=submit]');
